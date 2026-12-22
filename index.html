@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أدهم الديب — بورتفوليو</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --muted: #94a3b8;
+      --text: #f8fafc;
+      --accent: #38bdf8;
+      --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    header {
+      padding: 28px 18px 18px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .secret-dot {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      cursor: pointer;
+      z-index: 50;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.6rem; }
+    .sub { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; }
+    .wa-btn {
+      display: inline-block;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 18px; }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .filter-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #06131d;
+      font-weight: 700;
+      border-color: transparent;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .media-stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 4px;
+      background: #0d131d;
+      padding: 4px;
+    }
+    .media-frame {
+      position: relative;
+      height: 155px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #0b0f17;
+    }
+    .media-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      -webkit-user-drag: none;
+      user-drag: none;
+      pointer-events: none;
+    }
+    .media-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .tag { font-size: 0.78rem; color: var(--accent); }
+    .title { margin: 0; font-weight: 700; font-size: 1rem; }
+    .files-list { display: flex; flex-direction: column; gap: 6px; }
+    .file-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+    }
+    .file-size { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal.open { display: flex; }
+    .box {
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .box h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .hint { color: var(--muted); font-size: 0.8rem; margin: -4px 0 10px; line-height: 1.45; }
+    input, select, button.action {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b0f17;
+      color: var(--text);
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    button.action {
+      background: var(--accent);
+      color: #06131d;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .secondary { background: #1e293b !important; color: var(--text) !important; }
+    .danger { background: #7f1d1d !important; color: #fecaca !important; }
+    .admin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .status-msg {
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin: -4px 0 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <button class="secret-dot" id="secretDot" aria-label="إدارة"></button>
+
+  <header>
+    <h1>أدهم الديب يرحب بك</h1>
+    <p class="sub">معرض أعمال التصميم والهويات البصرية</p>
+    <a class="wa-btn" href="https://wa.me/201033059614" target="_blank" rel="noopener">
+      تواصل واتساب: 01033059614
+    </a>
+  </header>
+
+  <main class="container">
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <div class="modal" id="pinModal">
+    <div class="box">
+      <h2>دخول المالك</h2>
+      <input type="password" id="pinInput" placeholder="اكتب الباسورد" autocomplete="off" />
+      <div class="row-btns">
+        <button class="action" id="pinSubmit">دخول</button>
+        <button class="action secondary" id="pinClose">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="adminModal">
+    <div class="box">
+      <h2>إضافة مشروع جديد</h2>
+      <input type="text" id="projTitle" placeholder="اسم المشروع (اكتب أي اسم)" />
+      <input type="text" id="projCat" list="catSuggestions" placeholder="اسم القسم (اختياري — اكتب اللي يعجبك)" />
+      <datalist id="catSuggestions">
+        <option value="عام"></option>
+        <option value="هوية بصرية"></option>
+        <option value="بوسترات"></option>
+      </datalist>
+      <p class="hint">لو سبت القسم فاضي هيتسجل تلقائي «عام»، ومش في أي أقسام جاهزة مفروضة عليك.</p>
+
+      <input type="file" id="projFiles" multiple />
+      <p class="hint">اختار أي عدد من الصور أو الملفات (PDF، ZIP، PSD، صور...) بأي حجم.</p>
+      <div class="status-msg" id="statusMsg"></div>
+      <button class="action" id="addProjBtn">حفظ المشروع</button>
+
+      <h2 style="margin-top:16px;">المشاريع المضافة</h2>
+      <div id="adminList"></div>
+
+      <div class="row-btns" style="margin-top:12px;">
+        <button class="action secondary" id="exportJsonBtn">تصدير نسخة</button>
+        <button class="action secondary" id="importJsonBtn">استيراد نسخة</button>
+        <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;" />
+        <button class="action danger" id="logoutBtn">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_PIN = "*#";
+    const DB_NAME = "adham_portfolio_db_v3";
+    const STORE_NAME = "projects";
+    let currentCat = "الكل";
+    let projects = [];
+    let objectUrls = [];
+
+    document.addEventListener("contextmenu", e => {
+      if (e.target.closest(".media-frame, .card, .grid")) {
+        e.preventDefault();
+      }
+    });
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadProjects() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const items = req.result || [];
+          items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          resolve(items);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putProject(proj) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(proj);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteProjectById(id) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function clearUrls() {
+      objectUrls.forEach(u => URL.revokeObjectURL(u));
+      objectUrls = [];
+    }
+
+    function formatSize(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function getCategories() {
+      const set = new Set(projects.map(p => p.category).filter(Boolean));
+      return ["الكل", ...Array.from(set)];
+    }
+
+    function renderFilters() {
+      const filtersEl = document.getElementById("filters");
+      const cats = getCategories();
+      if (currentCat !== "الكل" && !cats.includes(currentCat)) {
+        currentCat = "الكل";
+      }
+      if (projects.length === 0) {
+        filtersEl.innerHTML = "";
+        return;
+      }
+      filtersEl.innerHTML = cats.map(cat => `
+        <button class="filter-btn ${cat === currentCat ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
+      `).join("");
+
+      filtersEl.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentCat = btn.dataset.cat;
+          renderFilters();
+          renderGrid();
+        });
+      });
+    }
+
+    function drawProtectedCanvas(canvas, blob) {
+      const url = URL.createObjectURL(blob);
+      objectUrls.push(url);
+      const img = new Image();
+      img.onload = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 240;
+        const h = canvas.clientHeight || 155;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+
+        const scale = Math.max(w / img.width, h / img.height);
+        const sw = img.width * scale;
+        const sh = img.height * scale;
+        const dx = (w - sw) / 2;
+        const dy = (h - sh) / 2;
+        ctx.drawImage(img, dx, dy, sw, sh);
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+
+    function renderGrid() {
+      clearUrls();
+      const grid = document.getElementById("grid");
+      const list = currentCat === "الكل"
+        ? projects
+        : projects.filter(p => p.category === currentCat);
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">لا توجد مشاريع مضافة بعد. دوس على النقطة الصغيرة في أعلى اليمين واكتب الباسورد لإضافة أول مشروع وملفاته.</div>`;
+        return;
+      }
+
+      const canvasJobs = [];
+
+      grid.innerHTML = list.map((p, pIdx) => {
+        const files = Array.isArray(p.files) ? p.files : [];
+        const images = files.filter(f => f.type && f.type.startsWith("image/") && f.blob);
+        const nonImages = files.filter(f => !(f.type && f.type.startsWith("image/")));
+
+        const mediaHtml = images.length
+          ? `<div class="media-stack">${images.map((img, iIdx) => {
+              const cid = `cv_${pIdx}_${iIdx}`;
+              canvasJobs.push({ cid, blob: img.blob });
+              return `<div class="media-frame"><canvas id="${cid}"></canvas><div class="media-shield"></div></div>`;
+            }).join("")}</div>`
+          : "";
+
+        const filesHtml = nonImages.length
+          ? `<div class="files-list">${nonImages.map(f => `
+              <div class="file-item">
+                <span>${escapeHtml(f.name || "ملف")}</span>
+                <span class="file-size">${formatSize(f.size)}</span>
+              </div>
+            `).join("")}</div>`
+          : "";
+
+        return `
+          <article class="card">
+            ${mediaHtml}
+            <div class="card-body">
+              <span class="tag">${escapeHtml(p.category || "عام")}</span>
+              <h3 class="title">${escapeHtml(p.title)}</h3>
+              ${filesHtml}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      requestAnimationFrame(() => {
+        canvasJobs.forEach(job => {
+          const el = document.getElementById(job.cid);
+          if (el) drawProtectedCanvas(el, job.blob);
+        });
+      });
+    }
+
+    function renderAdminList() {
+      const box = document.getElementById("adminList");
+      if (!projects.length) {
+        box.innerHTML = `<p style="color:#94a3b8;font-size:0.85rem;">لا توجد مشاريع مضافة حالياً.</p>`;
+        return;
+      }
+      box.innerHTML = projects.map(p => `
+        <div class="admin-item">
+          <span>${escapeHtml(p.title)} — ${escapeHtml(p.category || "عام")} (${(p.files || []).length} ملف)</span>
+          <button class="action danger" style="width:auto;margin:0;padding:5px 10px;" data-del="${escapeHtml(p.id)}">حذف</button>
+        </div>
+      `).join("");
+
+      box.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-del");
+          await deleteProjectById(id);
+          projects = await loadProjects();
+          renderFilters();
+          renderGrid();
+          renderAdminList();
+        });
+      });
+    }
+
+    const pinModal = document.getElementById("pinModal");
+    const adminModal = document.getElementById("adminModal");
+    const pinInput = document.getElementById("pinInput");
+    const statusMsg = document.getElementById("statusMsg");
+
+    document.getElementById("secretDot").addEventListener("click", () => {
+      pinInput.value = "";
+      pinModal.classList.add("open");
+      pinInput.focus();
+    });
+
+    document.getElementById("pinClose").addEventListener("click", () => {
+      pinModal.classList.remove("open");
+    });
+
+    document.getElementById("pinSubmit").addEventListener("click", () => {
+      if (pinInput.value.trim() === OWNER_PIN) {
+        pinModal.classList.remove("open");
+        statusMsg.textContent = "";
+        renderAdminList();
+        adminModal.classList.add("open");
+      } else {
+        alert("الباسورد غير صحيح");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      adminModal.classList.remove("open");
+    });
+
+    document.getElementById("addProjBtn").addEventListener("click", async () => {
+      const title = document.getElementById("projTitle").value.trim();
+      const category = document.getElementById("projCat").value.trim() || "عام";
+      const fileInput = document.getElementById("projFiles");
+      const rawFiles = Array.from(fileInput.files || []);
+
+      if (!title) {
+        statusMsg.textContent = "اكتب اسم المشروع أولاً.";
+        return;
+      }
+
+      statusMsg.textContent = "جاري حفظ المشروع والملفات...";
+      const storedFiles = rawFiles.map(file => ({
+        name: file.name,
+        type: file.type || "application/octet-stream",
+        size: file.size,
+        blob: file
+      }));
+
+      const proj = {
+        id: "proj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        title,
+        category,
+        createdAt: Date.now(),
+        files: storedFiles
+      };
+
+      await putProject(proj);
+      projects = await loadProjects();
+
+      document.getElementById("projTitle").value = "";
+      document.getElementById("projCat").value = "";
+      fileInput.value = "";
+      statusMsg.textContent = "تم حفظ المشروع بنجاح.";
+
+      renderFilters();
+      renderGrid();
+      renderAdminList();
+    });
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result.split(",")[1] || "");
+        r.onerror = () => reject(r.error);
+        r.readAsDataURL(blob);
+      });
+    }
+
+    function base64ToBlob(b64, type) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const arr = new Uint8Array(len);
+      for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: type || "application/octet-stream" });
+    }
+
+    document.getElementById("exportJsonBtn").addEventListener("click", async () => {
+      statusMsg.textContent = "جاري تجهيز النسخة الاحتياطية...";
+      const serialized = [];
+      for (const p of projects) {
+        const filesOut = [];
+        for (const f of (p.files || [])) {
+          const b64 = f.blob ? await blobToBase64(f.blob) : "";
+          filesOut.push({ name: f.name, type: f.type, size: f.size, data: b64 });
+        }
+        serialized.push({ id: p.id, title: p.title, category: p.category, createdAt: p.createdAt, files: filesOut });
+      }
+      const blob = new Blob([JSON.stringify(serialized)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "adham-portfolio-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      statusMsg.textContent = "تم تصدير النسخة الاحتياطية.";
+    });
+
+    const importInput = document.getElementById("importFileInput");
+    document.getElementById("importJsonBtn").addEventListener("click", () => importInput.click());
+    importInput.addEventListener("change", async () => {
+      const file = importInput.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data)) throw new Error("invalid");
+        for (const p of data) {
+          const filesRestored = (p.files || []).map(f => ({
+            name: f.name,
+            type: f.type || "application/octet-stream",
+            size: f.size || 0,
+            blob: base64ToBlob(f.data || "", f.type)
+          }));
+          await putProject({
+            id: p.id || ("proj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7)),
+            title: p.title || "مشروع",
+            category: p.category || "عام",
+            createdAt: p.createdAt || Date.now(),
+            files: filesRestored
+          });
+        }
+        projects = await loadProjects();
+        renderFilters();
+        renderGrid();
+        renderAdminList();
+        statusMsg.textContent = "تم استيراد المشاريع بنجاح.";
+      } catch {
+        statusMsg.textContent = "تعذر استيراد الملف.";
+      }
+      importInput.value = "";
+    });
+
+    (async () => {
+      projects = await loadProjects();
+      renderFilters();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
